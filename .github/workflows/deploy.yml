@@ -1,0 +1,80 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Each run rebuilds BOTH branches, so cancelling an older run is safe.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      REPO: ${{ github.event.cryptic-helper }}
+    steps:
+      - name: Checkout main (production)
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          path: prod
+
+      - name: Checkout dev (staging)
+        uses: actions/checkout@v7
+        with:
+          ref: dev
+          path: staging
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: prod/.nvmrc
+          cache: npm
+          cache-dependency-path: |
+            prod/package-lock.json
+            staging/package-lock.json
+
+      - name: Build production
+        working-directory: prod
+        env:
+          BASE_PATH: /${{ env.cryptic-helper }}/
+          VITE_APP_ENV: production
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build staging
+        working-directory: staging
+        env:
+          BASE_PATH: /${{ env.cryptic-helper }}/dev/
+          VITE_APP_ENV: staging
+        run: |
+          npm ci
+          npm run build
+
+      - name: Assemble site (staging nested under /dev/)
+        run: |
+          mkdir -p prod/dist/dev
+          cp -r staging/dist/. prod/dist/dev/
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: prod/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
