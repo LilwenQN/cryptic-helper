@@ -22,7 +22,7 @@
   - [x] Create favicon
   - [ ] FIX: apple ios favicon not loading
   - [x] Design site
-  - [ ] Implement design
+  - [x] Implement design
   - [ ] Choose theme
 - [ ] Get database downloaded and working
 - [ ] Write and test calls to DB
