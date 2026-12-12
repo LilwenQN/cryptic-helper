@@ -19,6 +19,11 @@
 
 - [x] Set up basic application and workflows
 - [ ] Set up main home screen with no functionality
+  - [x] Create favicon
+  - [ ] FIX: apple ios favicon not loading
+  - [x] Design site
+  - [x] Implement design
+  - [ ] Choose theme
 - [ ] Get database downloaded and working
 - [ ] Write and test calls to DB
 - [ ] Get basic synonym finder working full stack
