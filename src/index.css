@@ -1,18 +1,28 @@
 :root {
   --color-background: #0f3923;
-  --color-primary: #092217;
-  --color-secondary: #55876d;
-  --color-text: #ffffff;
+  --color-primary-bg: #092217;
+  --color-primary-fg: #ffffff;
+  --color-secondary-bg: #ffffff;
+  --color-secondary-fg: #000000;
+  --color-accent-bg: #55876d;
+  --color-accent-fg: #0f3923;
+  --color-faded: #a0a0a0;
+  --color-accent: #003366;
 
+  --font-primary: system-ui, 'Segoe UI', Roboto, sans-serif;
   --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
   --font-heading: system-ui, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, Consolas, monospace;
+
+  --button-bg: #ffffff;
+  --button-fg: #000000;
 }
 
 body {
   margin: 0;
   background: var(--color-background);
-  color: var(--color-text);
+  color: var(--color-primary-fg);
+  font-family: var(--font-primary);
 }
 
 h1,
@@ -25,9 +35,9 @@ h1 {
   font-size: 56px;
   letter-spacing: -1.68px;
   margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
+  @media (max-width: 600px) {
+    font-size: 40px;
+    margin: 10px 0;
   }
 }
 h2 {
@@ -35,7 +45,7 @@ h2 {
   line-height: 118%;
   letter-spacing: -0.24px;
   margin: 0 0 8px;
-  @media (max-width: 1024px) {
+  @media (max-width: 600px) {
     font-size: 20px;
   }
 }
