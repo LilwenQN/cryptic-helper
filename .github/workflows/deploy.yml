@@ -57,7 +57,7 @@ jobs:
           VITE_APP_ENV: staging
         run: |
           npm ci
-          npm run build
+          npm run build --mode dev
 
       - name: Assemble site (staging nested under /dev/) 
         run: |
