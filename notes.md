@@ -10,7 +10,34 @@
 - [ ] Will still work when I don't have GitHub Pro
 - [ ] Has a random word/phrase generator which biases towards common lengths in crosswords (MAYBE)
 - [ ] Works on mobile
-- [ ] Works on mobile as a PWA (MAYBE, BUT REALLY WANT)
+- [x] Works on mobile as a PWA (MAYBE, BUT REALLY WANT)
+- [ ] Has a nice UI
+
+## TODO
+
+### Fundamental applicaiton
+
+- [x] Set up basic application and workflows
+- [ ] Set up main home screen with no functionality
+- [ ] Get database downloaded and working
+- [ ] Write and test calls to DB
+- [ ] Get basic synonym finder working full stack
+- [ ] Create filters on synonyms
+  - [ ] Word length
+  - [ ] Starting letter
+  - [ ] Other letters? This feels a bit cheat-y
+
+### Random word generator
+
+- [ ] Set up database or API for this if existing doesn't work
+- [ ] Create basic random word generator
+- [ ] Define rules for frequency of word length
+- [ ] Apply rules
+- [ ] Write sampling tests
+
+### Scribble space
+
+To be refined...
 
 ## Databases
 
@@ -26,6 +53,4 @@ Alternatives include:
 
 - Check the DB type
 - React, Vite
-- PROGRESSIVE WEB APPLICATION!!!!
-
-example change
+- Progressive Web Application
