@@ -27,3 +27,5 @@ Alternatives include:
 - Check the DB type
 - React, Vite
 - PROGRESSIVE WEB APPLICATION!!!!
+
+example change
