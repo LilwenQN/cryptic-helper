@@ -44,7 +44,7 @@ jobs:
       - name: Build production
         working-directory: prod
         env:
-          BASE_PATH: /${{ env.cryptic-helper }}/
+          BASE_PATH: /${{ env }}/
           VITE_APP_ENV: production
         run: |
           npm ci
@@ -53,7 +53,7 @@ jobs:
       - name: Build staging
         working-directory: staging
         env:
-          BASE_PATH: /${{ env.cryptic-helper }}/dev/
+          BASE_PATH: /${{ env }}/dev/
           VITE_APP_ENV: staging
         run: |
           npm ci
