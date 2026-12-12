@@ -19,7 +19,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      REPO: ${{ github.event.cryptic-helper }}
+      REPO_NAME: ${{ github.event.repository.name }}
     steps:
       - name: Checkout main (production)
         uses: actions/checkout@v7
@@ -44,7 +44,7 @@ jobs:
       - name: Build production
         working-directory: prod
         env:
-          BASE_PATH: /${{ env.cryptic-helper }}/
+          BASE_PATH: /${{ env.REPO_NAME }}/
           VITE_APP_ENV: production
         run: |
           npm ci
@@ -53,11 +53,11 @@ jobs:
       - name: Build staging
         working-directory: staging
         env:
-          BASE_PATH: /${{ env.cryptic-helper }}/dev/
+          BASE_PATH: /${{ env.REPO_NAME }}/dev/
           VITE_APP_ENV: staging
         run: |
           npm ci
-          npm run build --mode dev
+          npm run build
 
       - name: Assemble site (staging nested under /dev/) 
         run: |

@@ -2,9 +2,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
-export default defineConfig(({mode}) => ({
+export default defineConfig(({
   plugins: [react()],
-  base: mode === 'dev'
-    ? '/cryptic-helper/dev/'
-    : '/cryptic-helper/',
+  base: process.env.BASE_PATH || '/',
 }))
