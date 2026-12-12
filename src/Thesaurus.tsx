@@ -6,6 +6,8 @@ import LargeTextField from './components/TextField'
 function Thesaurus() {
   const [search_contents, set_search_contents] = useState<string>("")
   const [number_of_letters, set_number_of_letters] = useState<number>(0)
+  const [submitted_search, set_submitted_search] = useState<string>("")
+  const [submitted_number, set_submitted_number] = useState<number>(0)
 
   const handle_int_input = (value: string, change_func: (n: number) => void) => {
     if (value === "") {
@@ -13,7 +15,12 @@ function Thesaurus() {
     } else if (/^\d+$/.test(value)) {
       change_func(parseInt(value, 10));
     }
-};
+  };
+
+  const search = (search_contents: string, number_of_letters: number) => {
+    set_submitted_search(search_contents)
+    set_submitted_number(number_of_letters)
+  }
 
   return (
     <>
@@ -33,6 +40,9 @@ function Thesaurus() {
           <button
             type="button"
             className="search-btn"
+            onClick={() => {
+              search(search_contents, number_of_letters)
+            }}
           >
             Search
           </button>
@@ -49,6 +59,12 @@ function Thesaurus() {
               onChange={(event) => handle_int_input(event.target.value, set_number_of_letters)}
             />
           </label>
+        </div>
+
+        {/* -- TESTING -- */}
+        <div>
+          <p>Search: {submitted_search}</p>
+          <p>No. letters: {submitted_number}</p>
         </div>
       </section>
     </>
