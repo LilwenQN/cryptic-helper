@@ -67,6 +67,23 @@
   align-items: center;
 }
 
+.number-of-letters-input {
+  font-size: 16px;
+  font-family: inherit;
+
+  appearance: textfield;
+  -moz-appearance: textfield;
+  width: 30px;
+
+  background-color: var(--color-accent-bg);
+  color: var(--color-accent-fg);
+  
+  padding: 5px 10px;
+
+  border-radius: 5px;
+  border: transparent;
+}
+
 @media (max-width: 600px) {
   .search-row {
     flex-direction: column;
