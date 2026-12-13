@@ -18,7 +18,7 @@
 ### Fundamental applicaiton
 
 - [x] Set up basic application and workflows
-- [ ] Set up main home screen with no functionality
+- [x] Set up main home screen with no functionality
   - [x] Create favicon
   - [ ] FIX: apple ios favicon not loading
   - [x] Design site
