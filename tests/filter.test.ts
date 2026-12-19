@@ -1,0 +1,30 @@
+import { describe, expect, it } from "vitest";
+import { filterByLetterCount } from "../src/lib/wordnet/filter";
+import type { Group } from "../src/lib/wordnet/lookup";
+
+const groups: Group[] = [
+  {
+    pos: "n",
+    category: 0,
+    definition: "A sausage",
+    synonyms: ["hot dog", "frank", "sausage"],
+  },
+  {
+    pos: "v",
+    category: 1,
+    definition: "Move",
+    synonyms: ["go"],
+  },
+];
+
+describe("filterByLetterCount", () => {
+  it("filters synonyms by letter count, ignoring whitespace, and omits empty groups", () => {
+    expect(filterByLetterCount(groups, 6)).toEqual([
+      { ...groups[0], synonyms: ["hot dog"] },
+    ]);
+  });
+
+  it("returns all groups when no letter count is specified", () => {
+    expect(filterByLetterCount(groups, 0)).toEqual(groups);
+  });
+});

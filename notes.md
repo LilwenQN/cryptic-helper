@@ -29,6 +29,7 @@
 - [ ] Get basic synonym finder working full stack
 - [ ] Create filters on synonyms
   - [ ] Word length
+  - [ ] Word length, including multiple words
   - [ ] Starting letter
   - [ ] Other letters? This feels a bit cheat-y
 
@@ -53,6 +54,12 @@ Alternatives include:
 - DataMuse
 - Moby Thesaurus II
 - ConceptNet: Less direct. Probably used for games like Contexto
+
+### WordNet notes
+
+Open English WordNet is currently updated
+
+Download as JSON
 
 ## Tech Stack
 
