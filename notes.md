@@ -23,13 +23,12 @@
   - [ ] FIX: apple ios favicon not loading
   - [x] Design site
   - [x] Implement design
-  - [ ] Choose theme
-  - [ ] Fix unexpected character error on input
-- [ ] Get database downloaded and working
-- [ ] Write and test calls to DB
-- [ ] Get basic synonym finder working full stack
+  - [x] Choose theme
+- [x] Get database downloaded and working
+- [x] Write and test calls to DB
+- [x] Get basic synonym finder working full stack
 - [ ] Create filters on synonyms
-  - [ ] Word length
+  - [x] Word length
   - [ ] Word length, including multiple words
   - [ ] Starting letter
   - [ ] Other letters? This feels a bit cheat-y
