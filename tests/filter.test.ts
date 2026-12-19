@@ -4,12 +4,14 @@ import type { Group } from "../src/lib/wordnet/lookup";
 
 const groups: Group[] = [
   {
+    synset: 0,
     pos: "n",
     category: 0,
     definition: "A sausage",
     synonyms: ["hot dog", "frank", "sausage"],
   },
   {
+    synset: 1,
     pos: "v",
     category: 1,
     definition: "Move",
