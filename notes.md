@@ -24,6 +24,7 @@
   - [x] Design site
   - [x] Implement design
   - [ ] Choose theme
+  - [ ] Fix unexpected character error on input
 - [ ] Get database downloaded and working
 - [ ] Write and test calls to DB
 - [ ] Get basic synonym finder working full stack

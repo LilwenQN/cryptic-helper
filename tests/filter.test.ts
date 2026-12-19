@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterByLetterCount } from "../src/lib/wordnet/filter";
+import { filterByLetterCount, filterWordsByLetterCount } from "../src/lib/wordnet/filter";
 import type { Group } from "../src/lib/wordnet/lookup";
 
 const groups: Group[] = [
@@ -26,5 +26,10 @@ describe("filterByLetterCount", () => {
 
   it("returns all groups when no letter count is specified", () => {
     expect(filterByLetterCount(groups, 0)).toEqual(groups);
+  });
+
+  it("filters word candidates using the same letter-count rules", () => {
+    const candidates = [{ word: "hot dog" }, { word: "frank" }];
+    expect(filterWordsByLetterCount(candidates, 6)).toEqual([{ word: "hot dog" }]);
   });
 });

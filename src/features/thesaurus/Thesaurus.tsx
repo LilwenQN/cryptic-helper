@@ -2,33 +2,64 @@ import { useState } from 'react'
 import logo from '../../assets/logo.png'
 import './Thesaurus.css'
 import LargeTextField from '../../components/TextField/TextField'
-import { lookup, type Data, type Pos } from '../../lib/wordnet/lookup'
-import { filterByLetterCount } from '../../lib/wordnet/filter'
+import { loadData, loadGloss } from '../../lib/wordnet/data'
+import {
+  lookupExpanded,
+  lookupRanked,
+  lookupStrict,
+  type Candidate,
+  type GraphData,
+  type Gloss,
+  type Group as StrictGroup,
+  type Pos,
+} from '../../lib/wordnet/lookup'
+import { filterWordsByLetterCount } from '../../lib/wordnet/filter'
 
-let wordnet_data_promise: Promise<Data> | undefined
+type LookupRange = 'strict' | 'expanded' | 'ranked'
 
-async function fetch_wordnet_file<T>(filename: string): Promise<T> {
-  const response = await fetch(`${import.meta.env.BASE_URL}data/${filename}`)
-  if (!response.ok) {
-    throw new Error(`Failed to load ${filename}: ${response.status} ${response.statusText}`)
-  }
-  return response.json() as Promise<T>
+interface DisplayResult {
+  pos: Pos
+  category: number
+  definition: string
+  candidates: Candidate[]
 }
 
-function load_wordnet_data(): Promise<Data> {
-  if (!wordnet_data_promise) {
-    wordnet_data_promise = Promise.all([
-      fetch_wordnet_file<Data['synsets']>('synsets.json'),
-      fetch_wordnet_file<Data['index']>('index.json'),
-      fetch_wordnet_file<Data['exc']>('exc.json'),
-    ])
-      .then(([synsets, index, exc]) => ({ synsets, index, exc }))
-      .catch((error: unknown) => {
-        wordnet_data_promise = undefined
-        throw error
-      })
+let graph_data_promise: Promise<GraphData> | undefined
+let gloss_data_promise: Promise<Gloss> | undefined
+
+function get_graph_data(): Promise<GraphData> {
+  if (!graph_data_promise) {
+    graph_data_promise = loadData().catch((error: unknown) => {
+      graph_data_promise = undefined
+      throw error
+    })
   }
-  return wordnet_data_promise
+  return graph_data_promise
+}
+
+function get_gloss_data(): Promise<Gloss> {
+  if (!gloss_data_promise) {
+    gloss_data_promise = loadGloss().catch((error: unknown) => {
+      gloss_data_promise = undefined
+      throw error
+    })
+  }
+  return gloss_data_promise
+}
+
+function strict_results(groups: StrictGroup[]): DisplayResult[] {
+  return groups.map((group) => ({
+    pos: group.pos,
+    category: group.category,
+    definition: group.definition,
+    candidates: group.synonyms.map((word) => ({
+      word,
+      score: 1,
+      kind: 'synonym',
+      via: 'synset',
+      synset: group.synset,
+    })),
+  }))
 }
 
 const pos_labels: Record<Pos, string> = {
@@ -38,27 +69,37 @@ const pos_labels: Record<Pos, string> = {
   r: 'Adverb',
 }
 
-function Thesaurus() {
-  const [search_contents, set_search_contents] = useState<string>("")
-  const [number_of_letters, set_number_of_letters] = useState<number>(0)
-  const [submitted_search, set_submitted_search] = useState<string>("")
-  const [submitted_number, set_submitted_number] = useState<number>(0)
-  const [results, set_results] = useState<ReturnType<typeof lookup> | null>(null)
+function Thesaurus_v2() {
+  const [search_contents, set_search_contents] = useState('')
+  const [number_of_letters, set_number_of_letters] = useState(0)
+  const [submitted_search, set_submitted_search] = useState('')
+  const [submitted_number, set_submitted_number] = useState(0)
+  const [lookup_range, set_lookup_range] = useState<LookupRange>('strict')
+  const [submitted_range, set_submitted_range] = useState<LookupRange>('strict')
+  const [results, set_results] = useState<DisplayResult[] | null>(null)
   const [is_loading, set_is_loading] = useState(false)
   const [lookup_error, set_lookup_error] = useState<string | null>(null)
 
-  const handle_int_input = (value: string, change_func: (n: number) => void) => {
-    if (value === "") {
-      change_func(0);
+  const handle_int_input = (value: string) => {
+    if (value === '') {
+      set_number_of_letters(0)
     } else if (/^\d+$/.test(value)) {
-      change_func(parseInt(value, 10));
+      set_number_of_letters(parseInt(value, 10))
     }
-  };
+  }
+
+  const handle_range_change = (value: string) => {
+    if (value === 'strict' || value === 'expanded' || value === 'ranked') {
+      set_lookup_range(value)
+    }
+  }
 
   const search = async () => {
     const query = search_contents.trim()
+    const selected_range = lookup_range
     set_submitted_search(query)
     set_submitted_number(number_of_letters)
+    set_submitted_range(selected_range)
     set_results(null)
     set_lookup_error(null)
 
@@ -69,8 +110,29 @@ function Thesaurus() {
 
     set_is_loading(true)
     try {
-      const data = await load_wordnet_data()
-      set_results(lookup(data, query))
+      const data = await get_graph_data()
+      let found: DisplayResult[]
+
+      if (selected_range === 'strict') {
+        found = strict_results(lookupStrict(data, query))
+      } else if (selected_range === 'expanded') {
+        found = lookupExpanded(data, query).map((result) => ({
+          pos: result.pos,
+          category: result.category,
+          definition: result.definition,
+          candidates: result.candidates,
+        }))
+      } else {
+        const gloss = await get_gloss_data()
+        found = lookupRanked({ ...data, gloss }, query).map((result) => ({
+          pos: result.pos,
+          category: result.category,
+          definition: result.definition,
+          candidates: result.candidates,
+        }))
+      }
+
+      set_results(found)
     } catch (error) {
       set_lookup_error(error instanceof Error ? error.message : 'An unexpected error occurred during lookup.')
     } finally {
@@ -78,73 +140,94 @@ function Thesaurus() {
     }
   }
 
-  const displayed_results = results === null
-    ? null
-    : filterByLetterCount(results, submitted_number)
+  const displayed_results = results?.map((result) => ({
+    ...result,
+    candidates: filterWordsByLetterCount(result.candidates, submitted_number),
+  })).filter((result) => submitted_number === 0 || result.candidates.length > 0)
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-            <h1>
-                <img src={logo} width="170" height="170" alt="logo"/>
-                Thesaurus +
-            </h1>
-        </div>
-        <div className="search-row">
-          <LargeTextField 
-            placeholder='Search for a word or phrase...'
-            onChange={(event) => set_search_contents(event.target.value)}
-            value={search_contents}
-          />
-          <button
-            type="button"
-            className="search-btn"
-            onClick={search}
+    <section id="center">
+      <div className="hero">
+        <h1>
+          <img src={logo} width="170" height="170" alt="logo" />
+          Thesaurus + v2
+        </h1>
+      </div>
+      <div className="search-row">
+        <LargeTextField
+          placeholder="Search for a word or phrase..."
+          onChange={(event) => set_search_contents(event.target.value)}
+          value={search_contents}
+        />
+        <button
+          type="button"
+          className="search-btn"
+          onClick={search}
+          disabled={is_loading}
+        >
+          {is_loading ? 'Searching...' : 'Search'}
+        </button>
+      </div>
+      <div className="lookup-range-row">
+        <label>
+          Lookup range:
+          <select
+            className="lookup-range-select"
+            value={lookup_range}
+            onChange={(event) => handle_range_change(event.target.value)}
             disabled={is_loading}
           >
-            {is_loading ? 'Searching...' : 'Search'}
-          </button>
-        </div>
-        <div>
-          <label>
-            No. letters:
-            <input
-              type="text"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              className="number-of-letters-input"
-              value={number_of_letters > 0 ? number_of_letters : ""}
-              onChange={(event) => handle_int_input(event.target.value, set_number_of_letters)}
-            />
-          </label>
-        </div>
-        {is_loading && <p role="status">Loading WordNet data...</p>}
-        {lookup_error && <p className="lookup-error" role="alert">{lookup_error}</p>}
-        {displayed_results && !lookup_error && (
-          <section className="lookup-results" aria-label="Lookup results">
-            <h2>Results for "{submitted_search}"</h2>
-            {displayed_results.length === 0 ? (
-              <p>
-                {results?.length === 0
-                  ? 'No results found.'
-                  : `No synonyms found${submitted_number > 0 ? ` with ${submitted_number} letters` : ''}.`}
-              </p>
-            ) : (
-              displayed_results.map((group, index) => (
-                <article className="lookup-result" key={`${group.pos}-${group.category}-${index}`}>
-                  <h3>{pos_labels[group.pos]}: {group.definition}</h3>
-                  <ul>
-                    {group.synonyms.map((synonym) => <li key={synonym}>{synonym}</li>)}
-                  </ul>
-                </article>
-              ))
-            )}
-          </section>
-        )}
-      </section>
-    </>
+            <option value="strict">Strict synonyms (L1)</option>
+            <option value="expanded">Related words (L2)</option>
+            <option value="ranked">Ranked results (L3)</option>
+          </select>
+        </label>
+        <label>
+          No. letters:
+          <input
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            className="number-of-letters-input"
+            value={number_of_letters > 0 ? number_of_letters : ''}
+            onChange={(event) => handle_int_input(event.target.value)}
+          />
+        </label>
+      </div>
+      {is_loading && <p role="status">Loading WordNet data...</p>}
+      {lookup_error && <p className="lookup-error" role="alert">{lookup_error}</p>}
+      {displayed_results && !lookup_error && (
+        <section className="lookup-results" aria-label="Lookup results">
+          <h2>Results for "{submitted_search}"</h2>
+          {displayed_results.length === 0 ? (
+            <p>
+              {results?.length === 0
+                ? 'No results found.'
+                : `No synonyms found${submitted_number > 0 ? ` with ${submitted_number} letters` : ''}.`}
+            </p>
+          ) : (
+            displayed_results.map((result, index) => (
+              <article className="lookup-result" key={`${result.pos}-${result.category}-${index}`}>
+                <h3>{pos_labels[result.pos]}: {result.definition}</h3>
+                <ul>
+                  {result.candidates.map((candidate) => (
+                    <li key={`${candidate.word}-${candidate.synset}`}>
+                      {candidate.word}
+                      {submitted_range !== 'strict' && (
+                        <small>
+                          {candidate.kind} · {candidate.via} · {candidate.score.toFixed(2)}
+                        </small>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))
+          )}
+        </section>
+      )}
+    </section>
   )
 }
 
-export default Thesaurus
+export default Thesaurus_v2

@@ -89,6 +89,22 @@
   border: transparent;
 }
 
+.lookup-range-select {
+  font: inherit;
+  padding: 5px 10px;
+  border: transparent;
+  border-radius: 5px;
+  color: var(--color-accent-fg);
+  background: var(--color-accent-bg);
+}
+
+.lookup-range-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 24px;
+}
+
 .lookup-results {
   width: min(800px, calc(100vw - 40px));
   display: flex;
@@ -112,6 +128,11 @@
     gap: 8px 20px;
     margin: 0;
     padding-left: 20px;
+  }
+
+  small {
+    margin-left: 8px;
+    color: var(--color-faded);
   }
 }
 
