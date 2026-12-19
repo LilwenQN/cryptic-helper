@@ -18,17 +18,18 @@
 ### Fundamental applicaiton
 
 - [x] Set up basic application and workflows
-- [ ] Set up main home screen with no functionality
+- [x] Set up main home screen with no functionality
   - [x] Create favicon
   - [ ] FIX: apple ios favicon not loading
   - [x] Design site
   - [x] Implement design
-  - [ ] Choose theme
-- [ ] Get database downloaded and working
-- [ ] Write and test calls to DB
-- [ ] Get basic synonym finder working full stack
+  - [x] Choose theme
+- [x] Get database downloaded and working
+- [x] Write and test calls to DB
+- [x] Get basic synonym finder working full stack
 - [ ] Create filters on synonyms
-  - [ ] Word length
+  - [x] Word length
+  - [ ] Word length, including multiple words
   - [ ] Starting letter
   - [ ] Other letters? This feels a bit cheat-y
 
@@ -53,6 +54,12 @@ Alternatives include:
 - DataMuse
 - Moby Thesaurus II
 - ConceptNet: Less direct. Probably used for games like Contexto
+
+### WordNet notes
+
+Open English WordNet is currently updated
+
+Download as JSON
 
 ## Tech Stack
 
