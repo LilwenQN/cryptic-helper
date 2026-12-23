@@ -2,16 +2,16 @@
 
 ## Requirements
 
-- [ ] Finds synonyms
-- [ ] Can be filtered by word length
+- [x] Finds synonyms
+- [x] Can be filtered by word length
 - [ ] Can be sorted or filtered by starting letter (UNDECIDED)
 - [ ] Can be filtered by component letters (UNDECIDED)
-- [ ] Can increase/decrease the search radius (MAYBE)
-- [ ] Will still work when I don't have GitHub Pro
+- [x] Can increase/decrease the search radius (MAYBE)
+- [x] Will still work when I don't have GitHub Pro
 - [ ] Has a random word/phrase generator which biases towards common lengths in crosswords (MAYBE)
-- [ ] Works on mobile
+- [x] Works on mobile
 - [x] Works on mobile as a PWA (MAYBE, BUT REALLY WANT)
-- [ ] Has a nice UI
+- [x] Has a nice UI
 
 ## TODO
 
@@ -30,7 +30,7 @@
 - [ ] Create filters on synonyms
   - [x] Word length
   - [ ] Word length, including multiple words
-  - [ ] Starting letter
+  - [x] Starting letter
   - [ ] Other letters? This feels a bit cheat-y
 
 ### Random word generator
