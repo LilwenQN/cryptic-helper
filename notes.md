@@ -11,7 +11,7 @@
 - [ ] Has a random word/phrase generator which biases towards common lengths in crosswords (MAYBE)
 - [x] Works on mobile
 - [x] Works on mobile as a PWA (MAYBE, BUT REALLY WANT)
-- [ ] Has a nice UI
+- [x] Has a nice UI
 
 ## TODO
 
