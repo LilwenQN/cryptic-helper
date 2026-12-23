@@ -143,7 +143,7 @@ function Thesaurus_v2() {
   const displayed_results = results?.map((result) => ({
     ...result,
     candidates: filterWordsByLetterCount(result.candidates, submitted_number),
-  })).filter((result) => submitted_number === 0 || result.candidates.length > 0)
+  })).filter((result) => result.candidates.length > 0)
 
   return (
     <section id="center">
