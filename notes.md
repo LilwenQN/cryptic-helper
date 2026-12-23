@@ -30,7 +30,7 @@
 - [ ] Create filters on synonyms
   - [x] Word length
   - [ ] Word length, including multiple words
-  - [ ] Starting letter
+  - [x] Starting letter
   - [ ] Other letters? This feels a bit cheat-y
 
 ### Random word generator

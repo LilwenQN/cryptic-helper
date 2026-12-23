@@ -13,7 +13,7 @@ import {
   type Group as StrictGroup,
   type Pos,
 } from '../../lib/wordnet/lookup'
-import { filterWordsByLetterCount } from '../../lib/wordnet/filter'
+import { filterWordsByLetterCount, filterWordsByStartingLetter } from '../../lib/wordnet/filter'
 
 type LookupRange = 'strict' | 'expanded' | 'ranked'
 
@@ -92,8 +92,10 @@ function candidate_colour(score: number): { backgroundColor: string; color: stri
 function Thesaurus_v2() {
   const [search_contents, set_search_contents] = useState('')
   const [number_of_letters, set_number_of_letters] = useState(0)
+  const [starting_letter, set_starting_letter] = useState('')
   const [submitted_search, set_submitted_search] = useState('')
   const [submitted_number, set_submitted_number] = useState(0)
+  const [submitted_starting_letter, set_submitted_starting_letter] = useState('')
   const [lookup_range, set_lookup_range] = useState<LookupRange>('strict')
   const [results, set_results] = useState<DisplayResult[] | null>(null)
   const [is_loading, set_is_loading] = useState(false)
@@ -104,6 +106,14 @@ function Thesaurus_v2() {
       set_number_of_letters(0)
     } else if (/^\d+$/.test(value)) {
       set_number_of_letters(parseInt(value, 10))
+    }
+  }
+
+  const handle_starting_letter_input = (value: string) => {
+    if (value === '') {
+      set_starting_letter('')
+    } else if (/^[a-z]$/i.test(value)) {
+      set_starting_letter(value.toLowerCase())
     }
   }
 
@@ -118,6 +128,7 @@ function Thesaurus_v2() {
     const selected_range = lookup_range
     set_submitted_search(query)
     set_submitted_number(number_of_letters)
+    set_submitted_starting_letter(starting_letter)
     set_results(null)
     set_lookup_error(null)
 
@@ -160,7 +171,10 @@ function Thesaurus_v2() {
 
   const displayed_results = results?.map((result) => ({
     ...result,
-    candidates: filterWordsByLetterCount(result.candidates, submitted_number)
+    candidates: filterWordsByStartingLetter(
+      filterWordsByLetterCount(result.candidates, submitted_number),
+      submitted_starting_letter,
+    )
       .sort((a, b) => b.score - a.score),
   })).filter((result) => result.candidates.length > 0)
 
@@ -212,6 +226,17 @@ function Thesaurus_v2() {
             onChange={(event) => handle_int_input(event.target.value)}
           />
         </label>
+        <label>
+          Starting letter:
+          <input
+            type="text"
+            maxLength={1}
+            pattern="[A-Za-z]"
+            className="number-of-letters-input"
+            value={starting_letter}
+            onChange={(event) => handle_starting_letter_input(event.target.value)}
+          />
+        </label>
       </div>
       {is_loading && <p role="status">Loading WordNet data...</p>}
       {lookup_error && <p className="lookup-error" role="alert">{lookup_error}</p>}
@@ -222,7 +247,7 @@ function Thesaurus_v2() {
             <p>
               {results?.length === 0
                 ? 'No results found.'
-                : `No synonyms found${submitted_number > 0 ? ` with ${submitted_number} letters` : ''}.`}
+                : `No synonyms found${submitted_number > 0 ? ` with ${submitted_number} letters` : ''}${submitted_starting_letter ? ` starting with "${submitted_starting_letter}"` : ''}.`}
             </p>
           ) : (
             displayed_results.map((result, index) => (
