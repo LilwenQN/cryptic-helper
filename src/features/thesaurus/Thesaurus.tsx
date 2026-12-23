@@ -69,13 +69,32 @@ const pos_labels: Record<Pos, string> = {
   r: 'Adverb',
 }
 
+function candidate_colour(score: number): { backgroundColor: string; color: string } {
+  const strength = Math.max(0, Math.min(1, score))
+  const closest = [165, 73, 22]
+  const furthest = [246, 223, 211]
+  const channels = closest.map((channel, index) =>
+    Math.round(channel * strength + furthest[index] * (1 - strength)),
+  )
+  const backgroundColor = `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`
+  const luminance = channels
+    .map((channel) => {
+      const value = channel / 255
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+    })
+    .reduce((total, channel, index) => total + channel * [0.2126, 0.7152, 0.0722][index], 0)
+  const whiteContrast = 1.05 / (luminance + 0.05)
+  const darkContrast = (luminance + 0.05) / 0.05
+
+  return { backgroundColor, color: whiteContrast > darkContrast ? '#ffffff' : '#26160f' }
+}
+
 function Thesaurus_v2() {
   const [search_contents, set_search_contents] = useState('')
   const [number_of_letters, set_number_of_letters] = useState(0)
   const [submitted_search, set_submitted_search] = useState('')
   const [submitted_number, set_submitted_number] = useState(0)
   const [lookup_range, set_lookup_range] = useState<LookupRange>('strict')
-  const [submitted_range, set_submitted_range] = useState<LookupRange>('strict')
   const [results, set_results] = useState<DisplayResult[] | null>(null)
   const [is_loading, set_is_loading] = useState(false)
   const [lookup_error, set_lookup_error] = useState<string | null>(null)
@@ -99,7 +118,6 @@ function Thesaurus_v2() {
     const selected_range = lookup_range
     set_submitted_search(query)
     set_submitted_number(number_of_letters)
-    set_submitted_range(selected_range)
     set_results(null)
     set_lookup_error(null)
 
@@ -142,7 +160,8 @@ function Thesaurus_v2() {
 
   const displayed_results = results?.map((result) => ({
     ...result,
-    candidates: filterWordsByLetterCount(result.candidates, submitted_number),
+    candidates: filterWordsByLetterCount(result.candidates, submitted_number)
+      .sort((a, b) => b.score - a.score),
   })).filter((result) => result.candidates.length > 0)
 
   return (
@@ -211,13 +230,11 @@ function Thesaurus_v2() {
                 <h3>{pos_labels[result.pos]}: {result.definition}</h3>
                 <ul>
                   {result.candidates.map((candidate) => (
-                    <li key={`${candidate.word}-${candidate.synset}`}>
+                    <li
+                      key={`${candidate.word}-${candidate.synset}`}
+                      style={candidate_colour(candidate.score)}
+                    >
                       {candidate.word}
-                      {submitted_range !== 'strict' && (
-                        <small>
-                          {candidate.kind} · {candidate.via} · {candidate.score.toFixed(2)}
-                        </small>
-                      )}
                     </li>
                   ))}
                 </ul>
