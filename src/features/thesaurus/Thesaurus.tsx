@@ -150,7 +150,7 @@ function Thesaurus_v2() {
       <div className="hero">
         <h1>
           <img src={logo} width="170" height="170" alt="logo" />
-          Thesaurus + v2
+          Thesaurus+
         </h1>
       </div>
       <div className="search-row">
@@ -177,9 +177,9 @@ function Thesaurus_v2() {
             onChange={(event) => handle_range_change(event.target.value)}
             disabled={is_loading}
           >
-            <option value="strict">Strict synonyms (L1)</option>
-            <option value="expanded">Related words (L2)</option>
-            <option value="ranked">Ranked results (L3)</option>
+            <option value="strict">Narrow (strict synonyms)</option>
+            <option value="expanded">Medium</option>
+            <option value="ranked">Wide</option>
           </select>
         </label>
         <label>
