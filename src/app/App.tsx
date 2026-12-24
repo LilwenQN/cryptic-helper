@@ -1,7 +1,7 @@
-import Thesaurus from '../features/thesaurus/Thesaurus'
+import RandomWordGenerator from '../features/random-word-generator/RandomWordGenerator'
 
 function App() {
-  return <Thesaurus />
+  return <RandomWordGenerator />
 }
 
 export default App

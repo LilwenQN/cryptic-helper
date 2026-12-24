@@ -16,24 +16,24 @@ describe("getRandomWord", () => {
 
     await expect(getRandomWord()).resolves.toBe("two words");
     expect(fetchMock).toHaveBeenCalledWith(
-      expect.stringMatching(/data-random-word\/3\.json$/),
+      expect.stringMatching(/data-random-word\/3-uncommon\.json$/),
     );
   });
 
   it("throws when the bucket cannot be loaded", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 404 })));
-    vi.spyOn(Math, "random").mockReturnValue(0);
+    vi.spyOn(Math, "random").mockReturnValueOnce(0).mockReturnValueOnce(0);
 
-    await expect(getRandomWord()).rejects.toThrow("Could not load words with 3 letters");
+    await expect(getRandomWord()).rejects.toThrow("Could not load word bucket 3-verycommon");
   });
 
   it.each([[], { word: "invalid" }, ["valid", 42]])(
     "throws when the bucket data is invalid: %j",
     async (data) => {
       vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(data))));
-      vi.spyOn(Math, "random").mockReturnValue(0);
+      vi.spyOn(Math, "random").mockReturnValueOnce(0).mockReturnValueOnce(0);
 
-      await expect(getRandomWord()).rejects.toThrow("Invalid word data for 3 letters");
+      await expect(getRandomWord()).rejects.toThrow("Invalid word data for bucket 3-verycommon");
     },
   );
 });
