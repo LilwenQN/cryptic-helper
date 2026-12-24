@@ -72,6 +72,16 @@
   align-items: center;
 }
 
+#center > form {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+
+  @media (max-width: 1024px) {
+    gap: 18px;
+  }
+}
+
 .number-of-letters-input {
   font-size: 16px;
   font-family: inherit;
