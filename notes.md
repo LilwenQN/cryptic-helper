@@ -20,7 +20,7 @@
 - [x] Set up basic application and workflows
 - [x] Set up main home screen with no functionality
   - [x] Create favicon
-  - [ ] FIX: apple ios favicon not loading
+  - [x] FIX: apple ios favicon not loading
   - [x] Design site
   - [x] Implement design
   - [x] Choose theme
@@ -40,6 +40,10 @@
 - [ ] Define rules for frequency of word length
 - [ ] Apply rules
 - [ ] Write sampling tests
+
+Have a sticky footer at the base with thesaurus and random word generator options.
+
+![alt text](image.png)
 
 ### Scribble space
 
