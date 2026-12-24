@@ -186,58 +186,64 @@ function Thesaurus_v2() {
           Thesaurus+
         </h1>
       </div>
-      <div className="search-row">
-        <LargeTextField
-          placeholder="Search for a word or phrase..."
-          onChange={(event) => set_search_contents(event.target.value)}
-          value={search_contents}
-        />
-        <button
-          type="button"
-          className="search-btn"
-          onClick={search}
-          disabled={is_loading}
-        >
-          {is_loading ? 'Searching...' : 'Search'}
-        </button>
-      </div>
-      <div className="lookup-range-row">
-        <label>
-          Lookup range:
-          <select
-            className="lookup-range-select"
-            value={lookup_range}
-            onChange={(event) => handle_range_change(event.target.value)}
+      <form
+        onSubmit={(event) => {
+          event.preventDefault()
+          void search()
+        }}
+      >
+        <div className="search-row">
+          <LargeTextField
+            placeholder="Search for a word or phrase..."
+            onChange={(event) => set_search_contents(event.target.value)}
+            value={search_contents}
+          />
+          <button
+            type="submit"
+            className="search-btn"
             disabled={is_loading}
           >
-            <option value="strict">Narrow (strict synonyms)</option>
-            <option value="expanded">Medium</option>
-            <option value="ranked">Wide</option>
-          </select>
-        </label>
-        <label>
-          No. letters:
-          <input
-            type="text"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            className="number-of-letters-input"
-            value={number_of_letters > 0 ? number_of_letters : ''}
-            onChange={(event) => handle_int_input(event.target.value)}
-          />
-        </label>
-        <label>
-          Starting letter:
-          <input
-            type="text"
-            maxLength={1}
-            pattern="[A-Za-z]"
-            className="number-of-letters-input"
-            value={starting_letter}
-            onChange={(event) => handle_starting_letter_input(event.target.value)}
-          />
-        </label>
-      </div>
+            {is_loading ? 'Searching...' : 'Search'}
+          </button>
+        </div>
+        <div className="lookup-range-row">
+          <label>
+            Lookup range:
+            <select
+              className="lookup-range-select"
+              value={lookup_range}
+              onChange={(event) => handle_range_change(event.target.value)}
+              disabled={is_loading}
+            >
+              <option value="strict">Narrow (strict synonyms)</option>
+              <option value="expanded">Medium</option>
+              <option value="ranked">Wide</option>
+            </select>
+          </label>
+          <label>
+            No. letters:
+            <input
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              className="number-of-letters-input"
+              value={number_of_letters > 0 ? number_of_letters : ''}
+              onChange={(event) => handle_int_input(event.target.value)}
+            />
+          </label>
+          <label>
+            Starting letter:
+            <input
+              type="text"
+              maxLength={1}
+              pattern="[A-Za-z]"
+              className="number-of-letters-input"
+              value={starting_letter}
+              onChange={(event) => handle_starting_letter_input(event.target.value)}
+            />
+          </label>
+        </div>
+      </form>
       {is_loading && <p role="status">Loading WordNet data...</p>}
       {lookup_error && <p className="lookup-error" role="alert">{lookup_error}</p>}
       {displayed_results && !lookup_error && (
