@@ -4,8 +4,8 @@
   --color-primary-fg: #ffffff;
   --color-secondary-bg: #ffffff;
   --color-secondary-fg: #000000;
-  --color-accent-bg: #55876d;
-  --color-accent-fg: #0f3923;
+  --color-accent-bg: #ffffff /*#55876d*/;
+  --color-accent-fg: #000000 /*#0f3923*/;
   --color-faded: #a0a0a0;
   --color-accent: #003366;
 
