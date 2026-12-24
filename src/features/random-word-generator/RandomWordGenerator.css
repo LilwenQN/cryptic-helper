@@ -1,7 +1,6 @@
 .random-word-generator {
   box-sizing: border-box;
-  min-height: 100vh;
-  min-height: 100dvh;
+  flex: 1;
   padding: 24px;
   display: flex;
   flex-direction: column;
