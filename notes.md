@@ -41,6 +41,10 @@
 - [ ] Apply rules
 - [ ] Write sampling tests
 
+Have a sticky footer at the base with thesaurus and random word generator options.
+
+![alt text](image.png)
+
 ### Scribble space
 
 To be refined...
