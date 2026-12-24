@@ -12,7 +12,10 @@ describe("getRandomWord", () => {
       new Response(JSON.stringify(["word", "two words"])),
     );
     vi.stubGlobal("fetch", fetchMock);
-    vi.spyOn(Math, "random").mockReturnValueOnce(0).mockReturnValueOnce(0.75);
+    vi.spyOn(Math, "random")
+      .mockReturnValueOnce(0)
+      .mockReturnValueOnce(0.9)
+      .mockReturnValueOnce(0.75);
 
     await expect(getRandomWord()).resolves.toBe("two words");
     expect(fetchMock).toHaveBeenCalledWith(
